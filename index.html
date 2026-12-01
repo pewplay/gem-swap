@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Gem Swap</title>
+  <link rel="stylesheet" href="style.css">
+  <style>:root { --bg: #1a1030; --accent: #ff5fa2; }</style>
+</head>
+<body>
+  <main id="game-container">
+    <canvas id="game" aria-label="Gem Swap game area"></canvas>
+
+    <div class="topbar">
+      <button id="pause-btn" class="icon-btn" type="button" aria-label="Pause"></button>
+      <button id="mute-btn" class="icon-btn" type="button" aria-label="Mute"></button>
+    </div>
+
+    <!-- Menu / pausa / fine partita -->
+    <div id="overlay" class="overlay">
+      <div class="overlay-content">
+        <h1 id="overlay-title"></h1>
+        <p id="overlay-text"></p>
+        <div id="overlay-choices"></div>
+        <div id="overlay-buttons"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Percorsi SEMPRE relativi: il gioco viene pubblicato in /<nome-repo>/play/ -->
+  <script>window.PP_INFO = {"howToPlay": "Swipe a gem towards a neighbour, or tap one gem and then the next, to swap them. The swap only counts if it lines up three or more gems of the same kind. Build bigger matches to create special gems and set off combos.", "controls": [{"input": "Swipe", "action": "Swap a gem with its neighbour"}, {"input": "Tap + Tap", "action": "Select two gems to swap"}, {"input": "Esc / P", "action": "Pause"}], "tips": ["Make matches near the bottom: falling gems often create free combos.", "Save a rainbow star for the colour that covers most of the board.", "Matching two special gems together sets off both at once.", "In Moves mode, look for four- and five-gem lines before taking a quick match."]};</script>
+  <script src="kit.js"></script>
+  <script src="art.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

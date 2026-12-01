@@ -1,0 +1,60 @@
+{
+  "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
+  "title": "Gem Swap",
+  "description": "Swap sparkling gems to line up three or more, trigger chain reactions and create special gems. A free match-three puzzle in your browser.",
+  "about": "Gem Swap is a match-three puzzle full of colour and sparkle. The board holds sixty-four cut gems in six colours and shapes, and every move is a swap: trade places between two neighbouring gems so that three or more of the same kind line up in a row or a column. Matched gems shatter, the ones above fall down, and new gems drop in from the top, often setting off chain reactions worth more and more points.\n\nBigger matches create special gems. Four in a line make a striped gem that clears a whole row or column when matched. An L or T shape makes a bomb that blasts the gems around it. Five in a line create a rainbow star: swap it with any gem to remove every gem of that colour from the board.\n\nPlay Moves mode to score as much as possible in thirty swaps, Timed mode for ninety frantic seconds, or Zen mode to play without limits. If you get stuck, a hint lights up, and the board reshuffles itself when no move is left.",
+  "howToPlay": "Swipe a gem towards a neighbour, or tap one gem and then the next, to swap them. The swap only counts if it lines up three or more gems of the same kind. Build bigger matches to create special gems and set off combos.",
+  "controls": [
+    {
+      "input": "Swipe",
+      "action": "Swap a gem with its neighbour"
+    },
+    {
+      "input": "Tap + Tap",
+      "action": "Select two gems to swap"
+    },
+    {
+      "input": "Esc / P",
+      "action": "Pause"
+    }
+  ],
+  "tips": [
+    "Make matches near the bottom: falling gems often create free combos.",
+    "Save a rainbow star for the colour that covers most of the board.",
+    "Matching two special gems together sets off both at once.",
+    "In Moves mode, look for four- and five-gem lines before taking a quick match."
+  ],
+  "faq": [
+    {
+      "question": "Is Gem Swap free to play?",
+      "answer": "Yes. Gem Swap is free and runs in your browser with no download or account."
+    },
+    {
+      "question": "What do the special gems do?",
+      "answer": "Striped gems clear a row or column, bombs clear the gems around them, and the rainbow star removes every gem of the colour you swap it with."
+    },
+    {
+      "question": "What happens if there are no moves?",
+      "answer": "The board shuffles automatically so you can keep playing."
+    }
+  ],
+  "category": "Puzzle",
+  "tags": [
+    "match 3",
+    "gems",
+    "puzzle",
+    "jewels",
+    "casual"
+  ],
+  "author": "PewPlay",
+  "playMode": "SinglePlayer",
+  "orientation": "any",
+  "cover": "cover.jpg",
+  "screenshots": [
+    "screenshots/1.jpg",
+    "screenshots/2.jpg",
+    "screenshots/3.jpg"
+  ],
+  "added": "2026-12-01",
+  "draft": false
+}
