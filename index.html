@@ -1,36 +1,107 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
+  <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a0a0f">
   <title>Gem Swap</title>
+  <script src="ui/pewplay-theme.js"></script>
+  <link rel="stylesheet" href="ui/pewplay-ui.css">
   <link rel="stylesheet" href="style.css">
-  <style>:root { --bg: #1a1030; --accent: #ff5fa2; }</style>
 </head>
 <body>
-  <main id="game-container">
-    <canvas id="game" aria-label="Gem Swap game area"></canvas>
+  <!-- Original PewPlay mark: four cut gems in a gold tray around a
+       rainbow star. In game every colour also has its own shape and
+       symbol (round, square, triangle, emerald, diamond, hexagon),
+       so colour is never the only clue. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-gem" viewBox="0 0 100 100">
+        <rect width="100" height="100" rx="20" fill="#2a1450"/>
+        <rect x="10" y="10" width="80" height="80" rx="14" fill="none" stroke="#e8c15a" stroke-width="4"/>
+        <circle cx="32" cy="32" r="13" fill="#ff3b5c"/>
+        <rect x="56" y="20" width="24" height="24" rx="6" fill="#ff9f1c"/>
+        <path d="M32 56 45 80H19z" fill="#35d07f"/>
+        <path d="M68 55 82 68 68 81 54 68z" fill="#3aa8ff"/>
+        <path d="M50 38l3.6 7.6 8.4 1-6.2 5.8 1.6 8.2-7.4-4-7.4 4 1.6-8.2-6.2-5.8 8.4-1z" fill="#ffe28a" stroke="#fff" stroke-width="2"/>
+      </symbol>
+    </defs>
+  </svg>
 
-    <div class="topbar">
-      <button id="pause-btn" class="icon-btn" type="button" aria-label="Pause"></button>
-      <button id="mute-btn" class="icon-btn" type="button" aria-label="Mute"></button>
+  <main id="app">
+    <canvas id="game" role="img" aria-label="Gem Swap board. Swipe a gem towards a neighbour, or tap two neighbouring gems, to swap them and line up three or more of a kind. On a keyboard, move the cursor with the arrow keys, press Enter to pick a gem, then an arrow key to swap it that way."></canvas>
+    <p id="sr-status" class="sr-only" aria-live="polite"></p>
+
+    <div id="hud" class="hidden">
+      <span class="chip score-chip"><strong id="score">0</strong><small id="bestLine">Best 0</small></span>
+      <span id="limit" class="chip limit"></span>
+      <span class="bar" aria-hidden="true"><span id="barFill"></span></span>
     </div>
 
-    <!-- Menu / pausa / fine partita -->
-    <div id="overlay" class="overlay">
-      <div class="overlay-content">
-        <h1 id="overlay-title"></h1>
-        <p id="overlay-text"></p>
-        <div id="overlay-choices"></div>
-        <div id="overlay-buttons"></div>
+    <div id="corner">
+      <button id="btn-hint" class="pp-iconbtn hidden" type="button" aria-label="Show a hint">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.7 1 1.5 1 2.5h6c0-1 .2-1.8 1-2.5A6 6 0 0 0 12 3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button id="btn-symbols" class="pp-iconbtn hidden" type="button" aria-label="Symbols on gems" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="7" r="3.4"/><rect x="14" y="3.6" width="6.8" height="6.8" rx="1.6"/><path d="M7 13.5 10.6 20H3.4z"/><path d="M17.4 13.2 21 16.8l-3.6 3.6-3.6-3.6z"/></svg>
+      </button>
+      <button id="btn-pause" class="pp-iconbtn hidden" type="button" aria-label="Pause">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
+      </button>
+      <button id="btn-sound" class="pp-iconbtn" type="button" aria-label="Sound on" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7" fill="none" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+
+    <section id="start" class="pp-start" aria-labelledby="start-title">
+      <div class="pp-start-inner">
+        <header class="pp-start-head">
+          <svg class="pp-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-gem"/></svg>
+          <div>
+            <h1 id="start-title" class="pp-start-title">Gem Swap</h1>
+            <p class="pp-start-lead">Swap neighbouring gems to line up three or more. Bigger matches forge striped gems, bombs and a rainbow star.</p>
+          </div>
+        </header>
+        <div class="pp-modes">
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#2a1450"/><circle cx="42" cy="45" r="16" fill="#ff3b5c"/><circle cx="80" cy="45" r="16" fill="#ff3b5c"/><circle cx="118" cy="45" r="16" fill="#ff3b5c"/><path d="M42 45h76" stroke="#fff" stroke-width="3" stroke-dasharray="5 5" opacity=".7"/><rect x="8" y="8" width="76" height="16" rx="8" fill="#161622"/><text x="46" y="19.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">30 MOVES</text></svg>
+            <h2 class="pp-mode-title">Moves</h2>
+            <p class="pp-mode-text">30 swaps for the best score. Plan four- and five-gem lines.</p>
+            <button id="btn-moves" class="pp-btn primary" type="button">Play</button>
+          </article>
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#3a1060"/><path d="M52 26 70 58H34z" fill="#ffd93b"/><path d="M104 22 124 45 104 68 84 45z" fill="#3aa8ff"/><path d="M126 58l14 14M140 58l-14 14" stroke="#fff" stroke-width="4" stroke-linecap="round"/><rect x="8" y="8" width="52" height="16" rx="8" fill="#161622"/><text x="34" y="19.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">90 SEC</text></svg>
+            <h2 class="pp-mode-title">Timed</h2>
+            <p class="pp-mode-text">90 seconds of fast swapping. Chains multiply your points.</p>
+            <button id="btn-timed" class="pp-btn primary" type="button">Play</button>
+          </article>
+          <article class="pp-mode">
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" fill="#1d2a5e"/><path d="M48 24h24l8 10v32l-8 10H48l-8-10V34z" fill="#35d07f"/><path d="M112 24l20 12v24l-20 12-20-12V36z" fill="#b45cff"/><path d="M80 12l2.6 5.6 6.2.8-4.6 4.2 1.2 6-5.4-3-5.4 3 1.2-6-4.6-4.2 6.2-.8z" fill="#ffe28a"/><rect x="8" y="8" width="44" height="16" rx="8" fill="#161622"/><text x="30" y="19.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">ZEN</text></svg>
+            <h2 class="pp-mode-title">Zen</h2>
+            <p class="pp-mode-text">No limits, just relax and watch the chains sparkle.</p>
+            <button id="btn-zen" class="pp-btn primary" type="button">Play</button>
+          </article>
+        </div>
+        <p id="record" class="pp-start-foot"></p>
+      </div>
+    </section>
+
+    <div id="overlay" class="pp-overlay hidden">
+      <div class="pp-panel" role="dialog" aria-labelledby="ov-name">
+        <div class="pp-head">
+          <svg class="pp-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-gem"/></svg>
+          <div id="ov-title" class="pp-eyebrow"></div>
+          <h1 id="ov-name" class="pp-title">Gem Swap</h1>
+        </div>
+        <p id="ov-text" class="pp-text"></p>
+        <div id="actions" class="pp-actions">
+          <button id="ov-primary" class="pp-btn primary" type="button">Resume</button>
+          <button id="ov-secondary" class="pp-btn" type="button">Main menu</button>
+        </div>
       </div>
     </div>
   </main>
 
-  <!-- Percorsi SEMPRE relativi: il gioco viene pubblicato in /<nome-repo>/play/ -->
-  <script>window.PP_INFO = {"howToPlay": "Swipe a gem towards a neighbour, or tap one gem and then the next, to swap them. The swap only counts if it lines up three or more gems of the same kind. Build bigger matches to create special gems and set off combos.", "controls": [{"input": "Swipe", "action": "Swap a gem with its neighbour"}, {"input": "Tap + Tap", "action": "Select two gems to swap"}, {"input": "Esc / P", "action": "Pause"}], "tips": ["Make matches near the bottom: falling gems often create free combos.", "Save a rainbow star for the colour that covers most of the board.", "Matching two special gems together sets off both at once.", "In Moves mode, look for four- and five-gem lines before taking a quick match."]};</script>
-  <script src="kit.js"></script>
-  <script src="art.js"></script>
   <script src="game.js"></script>
 </body>
 </html>
