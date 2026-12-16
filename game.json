@@ -1,9 +1,9 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Gem Swap",
-  "description": "Swap sparkling gems to line up three or more, trigger chain reactions and create special gems. A free match-three puzzle in your browser.",
+  "description": "Swap sparkling gems on a jeweller's tray to line up three or more, trigger chain reactions and create special gems. A free match-three puzzle in your browser.",
   "about": "Gem Swap is a match-three puzzle full of colour and sparkle. The board holds sixty-four cut gems in six colours and shapes, and every move is a swap: trade places between two neighbouring gems so that three or more of the same kind line up in a row or a column. Matched gems shatter, the ones above fall down, and new gems drop in from the top, often setting off chain reactions worth more and more points.\n\nBigger matches create special gems. Four in a line make a striped gem that clears a whole row or column when matched. An L or T shape makes a bomb that blasts the gems around it. Five in a line create a rainbow star: swap it with any gem to remove every gem of that colour from the board.\n\nEvery colour also has its own cut and symbol - circle, square, triangle, emerald, diamond and hexagon - so the board stays readable however you see colour.\n\nPlay Moves mode to score as much as possible in thirty swaps, Timed mode for ninety frantic seconds, or Zen mode to play without limits. If you get stuck, a hint lights up, and the board reshuffles itself when no move is left.",
-  "howToPlay": "Swipe a gem towards a neighbour, or tap one gem and then the next, to swap them. On a keyboard, move the cursor with the arrow keys, press Enter to pick a gem, then an arrow key to swap it that way. The swap only counts if it lines up three or more gems of the same kind. Build bigger matches to create special gems and set off combos. Press H or the light-bulb button for a hint, L to toggle the symbols on gems.",
+  "howToPlay": "Swipe a gem towards a neighbour, or tap one gem and then the next, to swap them. On a keyboard, move the cursor with the arrow keys, press Enter to pick a gem, then an arrow key to swap it that way. The swap only counts if it lines up three or more gems of the same kind. Build bigger matches to create special gems and set off combos. Press H or the light-bulb button for a hint, L to toggle the symbols on gems. The red button top-right switches fullscreen on and off; Esc leaves fullscreen without pausing.",
   "controls": [
     {
       "input": "Swipe",
@@ -27,11 +27,15 @@
     },
     {
       "input": "Esc / P",
-      "action": "Pause"
+      "action": "Pause (Esc leaves fullscreen first, without pausing)"
     },
     {
       "input": "M",
       "action": "Mute or unmute sound"
+    },
+    {
+      "input": "Red button (top-right)",
+      "action": "Enter or leave fullscreen"
     }
   ],
   "tips": [
