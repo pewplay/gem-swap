@@ -1,6 +1,6 @@
 /* Gem Swap - swap neighbouring gems to line up three or more.
  * PewPlay original, revised 14/12/2026: common pp-start/pp-panel shell,
- * light (pale lilac) and dark (deep violet) tray, symbol on every gem
+ * jeweller's tray: ivory and deep teal velvet with a gold frame (dark teal in dark theme), symbol on every gem
  * (toggle L), keyboard cursor (arrows + Enter, then an arrow to swap),
  * hint button beside the original idle hint, aria-live announcements
  * and reduced-motion support. Board, modes, specials and scoring keep
@@ -117,8 +117,8 @@
     H = Math.max(1, canvas.clientHeight);
     canvas.width = Math.round(W * dpr);
     canvas.height = Math.round(H * dpr);
-    var top = 62;
-    var size = Math.min(W - 20, H - top - 16, 680);
+    var top = W <= 640 ? 152 : (H <= 520 ? 94 : 112);
+    var size = Math.min(W - 36, H - top - 26, 660);
     geo = { size: size, bx: (W - size) / 2, by: top + (H - top - 16 - size) / 2, c: size / N };
   }
   function cellXY(x, y) { return { x: geo.bx + (x + 0.5) * geo.c, y: geo.by + (y + 0.5) * geo.c }; }
@@ -492,22 +492,42 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     var light = isLight();
     var bg = ctx.createLinearGradient(0, 0, W, H);
-    if (light) { bg.addColorStop(0, '#f3eafd'); bg.addColorStop(1, '#e3d7fb'); }
-    else { bg.addColorStop(0, '#2a1450'); bg.addColorStop(1, '#0c0a24'); }
+    if (light) { bg.addColorStop(0, '#faf3df'); bg.addColorStop(0.55, '#f3e9d2'); bg.addColorStop(1, '#e8d9b8'); }
+    else { bg.addColorStop(0, '#0b2e2c'); bg.addColorStop(0.55, '#0e3a36'); bg.addColorStop(1, '#07211f'); }
     ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    // diamond lattice on the jeweller's cloth + tiny sparkles
+    ctx.strokeStyle = light ? 'rgba(146,110,40,.13)' : 'rgba(232,193,90,.10)';
+    ctx.lineWidth = 1;
+    var step = 56;
+    ctx.beginPath();
+    for (var lx = -H; lx < W + H; lx += step) {
+      ctx.moveTo(lx, 0); ctx.lineTo(lx + H, H);
+      ctx.moveTo(lx, 0); ctx.lineTo(lx - H, H);
+    }
+    ctx.stroke();
     for (var k = 0; k < 40; k++) {
       var sx = (k * 197.3) % W, sy = (k * 131.7) % H;
       var tw = REDUCED ? 0.6 : 0.5 + 0.5 * Math.sin(time * 2 + k);
-      ctx.fillStyle = light ? 'rgba(91,33,182,' + (0.08 + tw * 0.16) + ')'
-                            : 'rgba(255,255,255,' + (0.15 + tw * 0.4) + ')';
-      ctx.fillRect(sx, sy, 1.6, 1.6);
+      ctx.fillStyle = light ? 'rgba(146,110,40,' + (0.12 + tw * 0.25) + ')'
+                            : 'rgba(255,240,200,' + (0.15 + tw * 0.4) + ')';
+      ctx.fillRect(sx, sy, 1.8, 1.8);
     }
     var vg = ctx.createRadialGradient(W / 2, H / 2, Math.min(W, H) * 0.3, W / 2, H / 2, Math.hypot(W, H) * 0.62);
     vg.addColorStop(0, 'rgba(0,0,0,0)');
-    vg.addColorStop(1, light ? 'rgba(76,29,149,.18)' : 'rgba(0,0,0,.5)');
+    vg.addColorStop(1, light ? 'rgba(120,86,30,.16)' : 'rgba(0,0,0,.45)');
     ctx.fillStyle = vg; ctx.fillRect(0, 0, W, H);
 
     if (!grid) return;
+    // loose gems resting on the cloth in wide side spaces
+    if (W - geo.size > 340) {
+      var loose = [[0.09, 0.34, 0], [0.13, 0.58, 3], [0.08, 0.8, 4], [0.91, 0.34, 5], [0.87, 0.58, 2], [0.92, 0.8, 1]];
+      for (var li = 0; li < loose.length; li++) {
+        var ls = Math.round(Math.min(96, (W - geo.size) / 3.4));
+        ctx.save(); ctx.globalAlpha = 0.9;
+        ctx.drawImage(gemSprite(loose[li][2], ls), W * loose[li][0] - ls / 2, H * loose[li][1] - ls / 2, ls, ls);
+        ctx.restore();
+      }
+    }
     ctx.save();
     if (shake > 0 && !REDUCED)
       ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
@@ -523,11 +543,11 @@
     ctx.beginPath(); ctx.roundRect(bx - 10, by - 10, size + 20, size + 20, 18); ctx.fill();
     ctx.save();
     ctx.beginPath(); ctx.roundRect(bx, by, size, size, 10); ctx.clip();
-    ctx.fillStyle = light ? '#efe6fd' : '#26123f';
+    ctx.fillStyle = light ? '#11635b' : '#0a3f3a';
     ctx.fillRect(bx, by, size, size);
     for (var y = 0; y < N; y++) for (var x = 0; x < N; x++)
       if ((x + y) % 2) {
-        ctx.fillStyle = light ? 'rgba(91,33,182,.06)' : 'rgba(255,255,255,.04)';
+        ctx.fillStyle = 'rgba(255,255,255,.055)';
         ctx.fillRect(bx + x * c, by + y * c, c, c);
       }
     var ig = ctx.createLinearGradient(0, by, 0, by + 24);
@@ -552,7 +572,7 @@
         (REDUCED || Math.sin(time * 6) > 0);
       var sc = (isSel && !REDUCED ? 1.08 + Math.sin(time * 8) * 0.04 : isSel ? 1.1 : 1) *
         (g.pop ? 1 + g.pop * 0.3 : 1);
-      if (isSel || isHint) glow(p.x, p.y, c * 0.7, light ? '#b45cff' : '#ffffff', 0.35);
+      if (isSel || isHint) glow(p.x, p.y, c * 0.7, '#ffe28a', 0.4);
       if (g.t === -1) drawStar(p.x, p.y, c * 0.42);
       else {
         ctx.save(); ctx.translate(p.x, p.y); ctx.scale(sc, sc);
@@ -577,7 +597,7 @@
       }
     }
     if (cursorOn && state === 'play') {
-      ctx.strokeStyle = light ? '#5b21b6' : '#ffffff';
+      ctx.strokeStyle = '#f3d27a';
       ctx.lineWidth = 3;
       ctx.setLineDash([6, 4]);
       ctx.beginPath();
@@ -716,6 +736,7 @@
     var k = e.key;
     if (k === 'm' || k === 'M') { toggleSound(); return; }
     if (state === 'play') {
+      if (k === 'Escape' && fsElement()) return; // Esc esce dal fullscreen, niente pausa
       if (k === 'Escape' || k === 'p' || k === 'P') { pauseGame(); e.preventDefault(); return; }
       if (k === 'h' || k === 'H') { showHint(); return; }
       if (k === 'l' || k === 'L') { toggleSymbols(); return; }
@@ -751,6 +772,7 @@
         tone(600, 0.02, 'sine', 0.04);
       }
     } else if (state === 'pause' && (k === 'Escape' || k === 'p' || k === 'P')) {
+      if (k === 'Escape' && fsElement()) return;
       resumeGame(); e.preventDefault();
     }
   });
@@ -766,8 +788,18 @@
     record: $('record'), ovTitle: $('ov-title'), ovName: $('ov-name'),
     ovText: $('ov-text'), ovPrimary: $('ov-primary'), ovSecondary: $('ov-secondary'),
     btnPause: $('btn-pause'), btnSound: $('btn-sound'),
-    btnHint: $('btn-hint'), btnSymbols: $('btn-symbols')
+    btnHint: $('btn-hint'), btnSymbols: $('btn-symbols'),
+    btnFs: $('btn-fullscreen'),
+    hudModeName: $('hud-mode-name'), hudModeSub: $('hud-mode-sub'),
+    sbSideLabel: $('sb-side-label')
   };
+  var btnFs = ui.btnFs;
+  var MODE_SUB = ['30 swaps, best score', '90 seconds, fast swapping', 'No limits, just relax'];
+  function paintMode() {
+    ui.hudModeName.textContent = MODES[mode].label;
+    ui.hudModeSub.textContent = MODE_SUB[mode];
+    ui.sbSideLabel.textContent = mode === 0 ? 'MOVES' : mode === 1 ? 'SECONDS' : 'ZEN';
+  }
   var lastShown = -1;
   function syncScore() {
     if (shown !== lastShown) {
@@ -782,9 +814,10 @@
   function refreshHud() {
     ui.bestLine.textContent = 'Best ' + store.get('best-' + mode, 0);
     var frac = 1;
-    if (mode === 0) { ui.limit.textContent = Math.max(0, moves) + ' moves'; frac = moves / 30; }
-    else if (mode === 1) { ui.limit.textContent = Math.ceil(Math.max(0, timer)) + ' sec'; frac = timer / 90; }
-    else ui.limit.textContent = 'Zen';
+    paintMode();
+    if (mode === 0) { ui.limit.textContent = Math.max(0, moves); frac = moves / 30; }
+    else if (mode === 1) { ui.limit.textContent = Math.ceil(Math.max(0, timer)); frac = timer / 90; }
+    else ui.limit.textContent = '\u221e';
     ui.limit.classList.toggle('low', mode !== 2 && frac < 0.2);
     ui.bar.classList.toggle('hidden', mode === 2);
     ui.bar.classList.toggle('low', mode !== 2 && frac < 0.2);
@@ -888,6 +921,31 @@
   tapButton(ui.btnHint, function () { showHint(); });
   tapButton(ui.btnSymbols, function () { toggleSymbols(); });
   ui.btnSound.addEventListener('click', function (e) { e.stopPropagation(); toggleSound(); });
+
+  // fullscreen: pulsante rosso dentro il gioco, anche in menu; nascosto
+  // se non supportato (Safari iPhone) o se la richiesta viene rifiutata.
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsSupported() {
+    var el = document.documentElement;
+    return !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+              (el.requestFullscreen || el.webkitRequestFullscreen));
+  }
+  function syncFs() { btnFs.setAttribute('aria-label', fsElement() ? 'Exit fullscreen' : 'Enter fullscreen'); }
+  if (!fsSupported()) btnFs.classList.add('hidden');
+  document.addEventListener('fullscreenchange', syncFs);
+  document.addEventListener('webkitfullscreenchange', syncFs);
+  function toggleFs() {
+    try {
+      var pr;
+      if (fsElement()) pr = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen();
+      else {
+        var el = document.documentElement;
+        pr = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen();
+      }
+      if (pr && pr.catch) pr.catch(function () { btnFs.classList.add('hidden'); });
+    } catch (err) { btnFs.classList.add('hidden'); }
+  }
+  tapButton(btnFs, toggleFs);
   ui.btnSound.setAttribute('aria-pressed', String(!muted));
   ui.btnSound.setAttribute('aria-label', muted ? 'Sound off' : 'Sound on');
   ui.btnSymbols.setAttribute('aria-pressed', String(symbols));
